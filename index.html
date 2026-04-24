@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTF-Toolkit Web</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a1a1a;
+            --panel-bg: #2b2b2b;
+            --text-main: #e0e0e0;
+            --accent-green: #00ff00;
+            --btn-green: #2E8B57;
+            --btn-orange: #E59400;
+            --btn-red: #8B0000;
+            --btn-purple: #9400D3;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-green);
+            font-size: 3rem;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: gray;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        /* Konteinerid ja peitmine */
+        .view { display: none; width: 100%; max-width: 900px; }
+        .view.active { display: block; }
+
+        /* Nupud */
+        .menu-btn {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            margin: 10px auto;
+            padding: 15px;
+            background-color: #1f1f1f;
+            color: white;
+            border: 2px solid var(--accent-green);
+            border-radius: 8px;
+            font-family: 'Roboto', sans-serif;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .menu-btn:hover { background-color: #333; }
+        
+        .menu-btn.orange-border { border-color: orange; }
+        .menu-btn.purple-border { border-color: var(--btn-purple); }
+        .menu-btn.exit { border-color: red; background-color: var(--btn-red); margin-top: 30px;}
+        .menu-btn.exit:hover { background-color: red; }
+
+        .back-btn {
+            background-color: #333;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        /* Tööriistade sisu */
+        textarea, input {
+            width: 100%;
+            background-color: #222;
+            color: var(--accent-green);
+            border: 1px solid #444;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 15px;
+            font-family: monospace;
+            box-sizing: border-box;
+        }
+        textarea { height: 150px; resize: vertical; }
+        
+        .action-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .action-btn {
+            background-color: var(--panel-bg);
+            color: white;
+            border: 1px solid gray;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+        }
+        .action-btn.green { background-color: var(--btn-green); border-color: var(--btn-green); }
+        .action-btn.orange { background-color: var(--btn-orange); border-color: var(--btn-orange); }
+        .action-btn:hover { opacity: 0.8; }
+
+        /* Repo list */
+        .repo-item {
+            background-color: var(--panel-bg);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .repo-item a {
+            background-color: #4B0082;
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .footer { margin-top: auto; color: gray; font-size: 0.9rem; padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <div id="menu-view" class="view active">
+        <h1>CTF-TOOLKIT</h1>
+        <div class="subtitle">Essential Toolkit for CTF Challenges (Web Edition)</div>
+
+        <button class="menu-btn" onclick="showView('zip-view')">1. Zip Manager (Info)</button>
+        <button class="menu-btn" onclick="showView('text-view')">2. Text Converter (B64/Hex/Bin)</button>
+        <button class="menu-btn" onclick="showView('caesar-view')">3. Caesar Cipher (Decrypt All)</button>
+        <button class="menu-btn" onclick="showView('analysis-view')">4. File Analysis (Info)</button>
+        <button class="menu-btn orange-border" onclick="showView('apk-view')">5. APK Inspector (Info)</button>
+        <button class="menu-btn purple-border" onclick="showView('repo-view')">6. Tool Repository (Links)</button>
+        
+        <button class="menu-btn exit" onclick="alert('Brauseris ei saa akent otse sulgeda. Pane lihtsalt tab kinni!')">EXIT</button>
+    </div>
+
+    <div id="text-view" class="view">
+        <button class="back-btn" onclick="showView('menu-view')">&lt; Back</button>
+        <h2>Text Converter</h2>
+        <label>Input Text:</label>
+        <textarea id="text-in"></textarea>
+        
+        <div class="action-row">
+            <button class="action-btn" onclick="convertText('enc', 'b64')">To Base64</button>
+            <button class="action-btn" onclick="convertText('enc', 'hex')">To Hex</button>
+            <button class="action-btn" onclick="convertText('enc', 'bin')">To Binary</button>
+            <button class="action-btn" onclick="convertText('enc', 'url')">URL Encode</button>
+        </div>
+        <div class="action-row">
+            <button class="action-btn green" onclick="convertText('dec', 'b64')">From Base64</button>
+            <button class="action-btn green" onclick="convertText('dec', 'hex')">From Hex</button>
+            <button class="action-btn green" onclick="convertText('dec', 'bin')">From Binary</button>
+            <button class="action-btn green" onclick="convertText('dec', 'url')">URL Decode</button>
+        </div>
+
+        <label>Output Text:</label>
+        <textarea id="text-out" readonly></textarea>
+        <button class="action-btn" style="background:var(--btn-red)" onclick="document.getElementById('text-in').value=''; document.getElementById('text-out').value=''">Clear All</button>
+    </div>
+
+    <div id="caesar-view" class="view">
+        <button class="back-btn" onclick="showView('menu-view')">&lt; Back</button>
+        <h2>Caesar Cipher</h2>
+        <label>Input Text:</label>
+        <textarea id="caesar-in"></textarea>
+        
+        <div class="action-row" style="align-items: center;">
+            <label style="margin-right:10px;">Shift:</label>
+            <input type="number" id="caesar-shift" value="13" style="width: 80px; margin-bottom:0;">
+            <button class="action-btn green" onclick="runCaesar(1)">Encrypt (+)</button>
+            <button class="action-btn green" onclick="runCaesar(-1)">Decrypt (-)</button>
+        </div>
+        <button class="action-btn orange" style="width:100%; margin-bottom:15px; padding:15px; font-size:1.1rem;" onclick="runCaesarBrute()">DECRYPT ALL (Try 1-25)</button>
+
+        <label>Output Text:</label>
+        <textarea id="caesar-out" style="height: 250px;" readonly></textarea>
+    </div>
+
+    <div id="repo-view" class="view">
+        <button class="back-btn" onclick="showView('menu-view')">&lt; Back</button>
+        <h2>Tool Repository</h2>
+        
+        <h3 style="color: var(--btn-green);">🌐 Browser-Based Tools</h3>
+        <div id="repo-browser"></div>
+
+        <h3 style="color: var(--btn-orange); margin-top:30px;">⬇️ Downloadable Software</h3>
+        <div id="repo-downloads"></div>
+    </div>
+
+    <div id="zip-view" class="view">
+        <button class="back-btn" onclick="showView('menu-view')">&lt; Back</button>
+        <h2>Zip Manager</h2>
+        <p style="color:orange;">⚠️ See funktsionaalsus vajab lokaalset failisüsteemi, mida veebibrauserid turvakaalutlustel ei luba. Keeruliste Zip-pommide ohutuks lahtipakkimiseks kasuta allalaaditud Pythoni skripti.</p>
+    </div>
+    
+    <div id="analysis-view" class="view">
+        <button class="back-btn" onclick="showView('menu-view')">&lt; Back</button>
+        <h2>File Analysis</h2>
+        <p style="color:orange;">⚠️ HTML/JS suudab faile räsida (Hash), kuid EXIF andmete sügav analüüs nõuab veebis spetsiaalseid teeke. Lokaalne Pythoni versioon on selleks võimsam!</p>
+    </div>
+
+    <div id="apk-view" class="view">
+        <button class="back-btn" onclick="showView('menu-view')">&lt; Back</button>
+        <h2>APK Inspector (Mini-Jadx)</h2>
+        <p style="color:orange;">⚠️ APK faili dekompileerimine ja regexiga läbikäimine on brauseris äärmiselt ressursinõudlik ja nõuab taustaserverit. CTF lahendamisel kasuta lokaalset koodi või tööriistu nagu jadx-gui.</p>
+    </div>
+
+    <div class="footer">Joonas 2026 | Web Edition</div>
+
+    <script>
+        // Vaadete vahetamine
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+        }
+
+        // 2. TEXT CONVERTER LOOGIKA
+        function convertText(action, mode) {
+            let input = document.getElementById('text-in').value.trim();
+            if (!input) return;
+            let output = "";
+            try {
+                if (action === 'enc') {
+                    if (mode === 'b64') output = btoa(unescape(encodeURIComponent(input)));
+                    if (mode === 'url') output = encodeURIComponent(input);
+                    if (mode === 'hex') {
+                        output = Array.from(input).map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+                    }
+                    if (mode === 'bin') {
+                        output = Array.from(input).map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
+                    }
+                } else {
+                    if (mode === 'b64') output = decodeURIComponent(escape(atob(input)));
+                    if (mode === 'url') output = decodeURIComponent(input);
+                    if (mode === 'hex') {
+                        let hex = input.toString().replace(/\s/g, '');
+                        for (let i = 0; i < hex.length; i += 2) {
+                            output += String.fromCharCode(parseInt(hex.substr(i, 2), 16));
+                        }
+                    }
+                    if (mode === 'bin') {
+                        let bin = input.toString().replace(/\s/g, '');
+                        for (let i = 0; i < bin.length; i += 8) {
+                            output += String.fromCharCode(parseInt(bin.substr(i, 8), 2));
+                        }
+                    }
+                }
+                document.getElementById('text-out').value = output;
+            } catch (e) {
+                document.getElementById('text-out').value = "Viga: Vigane sisendandmete formaat!";
+            }
+        }
+
+        // 3. CAESAR CIPHER LOOGIKA
+        function caesarShift(text, amount) {
+            if (amount < 0) return caesarShift(text, amount + 26);
+            let output = "";
+            for (let i = 0; i < text.length; i++) {
+                let c = text[i];
+                if (c.match(/[a-z]/i)) {
+                    let code = text.charCodeAt(i);
+                    if (code >= 65 && code <= 90) {
+                        c = String.fromCharCode(((code - 65 + amount) % 26) + 65);
+                    } else if (code >= 97 && code <= 122) {
+                        c = String.fromCharCode(((code - 97 + amount) % 26) + 97);
+                    }
+                }
+                output += c;
+            }
+            return output;
+        }
+
+        function runCaesar(direction) {
+            let shift = parseInt(document.getElementById('caesar-shift').value) || 13;
+            let text = document.getElementById('caesar-in').value;
+            let amount = (direction === 1) ? shift : (26 - (shift % 26));
+            document.getElementById('caesar-out').value = caesarShift(text, amount);
+        }
+
+        function runCaesarBrute() {
+            let text = document.getElementById('caesar-in').value;
+            let outBox = document.getElementById('caesar-out');
+            outBox.value = "--- DECRYPT ALL (Showing all 25 Possibilities) ---\n\n";
+            for (let i = 1; i < 26; i++) {
+                let shifted = caesarShift(text, i);
+                let num = i.toString().padStart(2, '0');
+                outBox.value += `ROT +${num}: ${shifted}\n`;
+            }
+        }
+
+        // 6. REPO ANDMED
+        const browserTools = [
+            {name: "CyberChef", desc: "The 'Swiss Army Knife'. Transform data instantly.", url: "https://gchq.github.io/CyberChef/"},
+            {name: "CrackStation", desc: "Massive rainbow tables for hash cracking.", url: "https://crackstation.net/"},
+            {name: "RevShells.com", desc: "Online Reverse Shell generator.", url: "https://www.revshells.com/"},
+            {name: "Aperisolve", desc: "Online Steganography platform (zsteg, steghide).", url: "https://www.aperisolve.com/"},
+            {name: "VirusTotal", desc: "Scan files/URLs against antivirus engines.", url: "https://www.virustotal.com/gui/home/upload"}
+        ];
+
+        const downloadTools = [
+            {name: "Ghidra", desc: "NSA's Reverse Engineering Suite.", url: "https://ghidra-sre.org/"},
+            {name: "x64dbg", desc: "Open-source x64/x32 debugger for Windows.", url: "https://x64dbg.com/"},
+            {name: "Wireshark", desc: "Network Protocol Analyzer.", url: "https://www.wireshark.org/download.html"},
+            {name: "Burp Suite", desc: "Web security testing (Proxy/Scanner).", url: "https://portswigger.net/burp/communitydownload"},
+            {name: "Hashcat", desc: "GPU Password cracker.", url: "https://hashcat.net/hashcat/"}
+        ];
+
+        function populateRepo() {
+            const bCont = document.getElementById('repo-browser');
+            browserTools.forEach(t => {
+                bCont.innerHTML += `<div class="repo-item"><div><strong>${t.name}</strong><br><span style="color:gray; font-size:0.9rem;">${t.desc}</span></div><a href="${t.url}" target="_blank">Open</a></div>`;
+            });
+
+            const dCont = document.getElementById('repo-downloads');
+            downloadTools.forEach(t => {
+                dCont.innerHTML += `<div class="repo-item"><div><strong>${t.name}</strong><br><span style="color:gray; font-size:0.9rem;">${t.desc}</span></div><a href="${t.url}" target="_blank">Open</a></div>`;
+            });
+        }
+        
+        window.onload = populateRepo;
+    </script>
+</body>
+</html>
